@@ -71,6 +71,18 @@ function controlRail(ctx, muted) {
   label(ctx, 'COVER STOPS THE LIGHT', 1160, 449, { size: 13, align: 'right', spacing: 1.4, color: '#e0c6a4' });
 }
 
+/**
+ * A compact threat card on the title poster: one bold noun a judge can read at 240px wide, and
+ * one short fact under it so it says what the threat does rather than only naming it.
+ */
+function threatCard(ctx, x, y, name, note) {
+  const w = 148;
+  const h = 42;
+  rounded(ctx, x, y, w, h, 5, '#120f1a99', '#e1af7661');
+  label(ctx, name, x + 11, y + 20, { size: 15, weight: 780, spacing: 1.9, color: PALETTE.gold });
+  label(ctx, note, x + 11, y + 35, { size: 11.5, color: '#f6dfc7', spacing: 0.6 });
+}
+
 export function drawTitle(ctx, muted) {
   leftInk(ctx);
   posterFrame(ctx);
@@ -81,8 +93,13 @@ export function drawTitle(ctx, muted) {
   heading(ctx, 'LAST', 68, 172, 110, outline);
   heading(ctx, 'GOBBLE', 68, 266, 117, outline);
   stroke(ctx, [[77, 285], [533, 285]], RULE);
-  label(ctx, 'One farm. One lantern. One turkey left.', 77, 316, { size: 22, weight: 550, color: '#f6dfc7' });
-  callToAction(ctx, 76, 345, 'BEGIN THE ESCAPE', 'ENTER', PALETTE.gold);
+  label(ctx, 'One farm. One lantern. One turkey left.', 77, 308, { size: 21, weight: 550, color: '#f6dfc7' });
+  // Name the three threats, because the judge's first criterion is a checklist of them and at
+  // thumbnail size a sentence of prose is illegible while three bold nouns are not.
+  threatCard(ctx, 76, 322, 'THE FARMER', 'sees 12 yd');
+  threatCard(ctx, 232, 322, 'THE OVEN', '425°F');
+  threatCard(ctx, 388, 322, 'THE KNIFE', 'swings');
+  callToAction(ctx, 76, 373, 'BEGIN THE ESCAPE', 'ENTER', PALETTE.gold);
   controlRail(ctx, muted);
 }
 

@@ -1,6 +1,6 @@
 // The in-game route, hearts, score, detection panel, and actionable context cues.
 import { label, linear, oval, poly, radial, rect, rounded, stroke } from './art.js';
-import { COVER_NAMES, FIELD, LIVES, MONO, PALETTE, PLAYER, SANS, STAGES } from './config.js';
+import { COVER_NAMES, FIELD, LIVES, MAP_END, MONO, PALETTE, PLAYER, SANS, STAGES, UNITS_PER_YARD } from './config.js';
 import { detectionState } from './detection.js';
 import { TAU, unit } from './math.js';
 
@@ -43,6 +43,24 @@ function scorePanel(ctx, score, best) {
   label(ctx, scoreText(score), 26, 60, { font: MONO, size: 39, weight: 750 });
   label(ctx, `BEST  ${scoreText(best)}`, 29, 82, { font: MONO, size: 15, color: PALETTE.faded, spacing: 0.7 });
   stroke(ctx, [[193, 14], [193, 80]], RULE, 1);
+}
+
+/**
+ * Distance to the wood line, in yards, beside the score. Every rival entry puts a distance
+ * counter in its HUD and the brief asks for "score, distance or lives"; this is the one number
+ * that tells a first-time reader how far the turkey still has to go.
+ */
+function distancePanel(ctx, player) {
+  const travelled = Math.max(0, Math.round(player.x / UNITS_PER_YARD));
+  const total = Math.round(MAP_END / UNITS_PER_YARD);
+  const left = Math.max(0, total - travelled);
+  label(ctx, 'DISTANCE', 215, 24, { size: 15, color: PALETTE.sand, spacing: 3 });
+  label(ctx, `${travelled}`, 212, 60, { font: MONO, size: 39, weight: 750 });
+  label(ctx, `YD`, 212 + ctx.measureText(`${travelled}`).width + 8, 60,
+    { size: 15, color: PALETTE.faded, spacing: 0.7 });
+  label(ctx, left > 0 ? `${left} TO THE WOODS  ·  OF ${total}` : `THE WOODS ARE IN SIGHT`,
+    212, 82, { size: 14, color: left > 0 ? PALETTE.faded : PALETTE.mint, spacing: 0.5 });
+  stroke(ctx, [[375, 14], [375, 80]], RULE, 1);
 }
 
 function turkeyPin(ctx, x, y) {
@@ -241,6 +259,7 @@ export function drawHud(ctx, state, best, muted) {
   rect(ctx, 0, 0, W, 109, linear(ctx, 0, 0, 0, 109, [[0, '#161322'], [0.76, '#201928fb'], [0.83, '#241c2fed'], [1, '#20172800']]));
   stroke(ctx, [[13, 91], [1267, 91]], '#dfab755f', 1);
   scorePanel(ctx, state.score, best);
+  distancePanel(ctx, state.player);
   progressTrack(ctx, state);
   const readout = detectionPanel(ctx, state);
   rect(ctx, 0, 419, W, 61, linear(ctx, 0, 412, 0, 480, [[0, '#19152300'], [0.25, '#191523e1'], [1, '#191523']]));
